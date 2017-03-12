@@ -103,7 +103,7 @@ We'll need this ability shortly.
 
 and on the request we get this:
 
-    cr: make-canonical-request request ""
+    creq: make-canonical-request request ""
     =={GET
     /
     Param1=value1&Param2=value2
@@ -113,9 +113,9 @@ and on the request we get this:
     host;x-amz-date
     e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855}
 
-and the hash of __cr__ is:
+and the hash of __creq__ is:
 
-    >> lc-hash cr
+    >> lc-hash creq
     == {816cd5b414d056048ba4f7c5386d6e0533120fb1fcfa93762cf0fc39e2cf19e0}
 
 We need this hash when we create the string to sign.
