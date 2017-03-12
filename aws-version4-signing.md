@@ -19,3 +19,36 @@ We are following the tasks 1 - 4 as per http://docs.aws.amazon.com/general/lates
     access-key: "AKIDEXAMPLE"
     scope: "20150830/us-east-1/iam/aws4_request"
 
+## Create the canonical request
+
+	SignedHeaders: copy []
+
+	Make-CanonicalHeaders: function [
+		{takes a http header and sorts them, returning as a string}
+		req
+	][
+		clear SignedHeaders
+		; collect all the headers
+		headers: sort exclude remove split req newline [""]
+		CanonicalHeaders: collect [
+			for-each header headers [
+				keep copy name: copy/part lowercase/part header i: index-of find header ":" i
+				take/last name
+				append SignedHeaders name
+				header: trim/head/tail skip header i
+				while [find header "  "][
+					replace/all header "  " " "
+				]
+				keep header
+				keep newline
+			]
+		]
+		unspaced CanonicalHeaders
+	]
+
+We parse the request, sort them, lowercase the headers and collect them into __SignedHeaders__ so that we have this
+
+    >> make-canonicalheaders req
+    == {host:example.amazonaws.com
+    x-amz-date:20150830T123600Z
+    }
