@@ -19,7 +19,7 @@ We are following the tasks 1 - 4 as per http://docs.aws.amazon.com/general/lates
     access-key: "AKIDEXAMPLE"
     scope: "20150830/us-east-1/iam/aws4_request"
 
-## Create the canonical request
+## Task-1 Create the canonical request
 
 http://docs.aws.amazon.com/general/latest/gr/sigv4-create-canonical-request.html
 
@@ -120,7 +120,38 @@ and the hash of __cr__ is:
 
 We need this hash when we create the string to sign.
 
-## Create the String to Sign
+## Task-2 Create the String to Sign
 
 http://docs.aws.amazon.com/general/latest/gr/sigv4-create-string-to-sign.html
 
+	StringToSign: function [scope request body][
+		either parse request [thru "x-amz-date:" any space copy date [to newline | to end] to end][
+			unspaced [
+				"AWS4-HMAC-SHA256" newline
+				date newline
+				scope newline
+				lc-hash Make-Canonical-Request request body	
+			]
+		][
+			print "Error computing Sts"
+			return _
+		]
+	]
+
+    >> sts: StringToSign scope request ""
+	== {AWS4-HMAC-SHA256
+	20150830T123600Z
+	20150830/us-east-1/service/aws4_request
+	816cd5b414d056048ba4f7c5386d6e0533120fb1fcfa93762cf0fc39e2cf19e0}
+
+## Task-3 Calculate the Signature for AWS Signature Version 4
+
+http://docs.aws.amazon.com/general/latest/gr/sigv4-calculate-signature.html
+
+    getSignatureKey: func [key dateStamp regionName serviceName][
+        kSecret: to binary! join-of "AWS4" key
+        kDate: hmac-sha256 kSecret to-binary dateStamp
+        kRegion: hmac-sha256 kDate to-binary regionName kDate
+        kService: hmac-sha256 kRegion to-binary serviceName
+        kSigning: hmac-sha256 kService to-binary "aws4_request" 
+    ]
