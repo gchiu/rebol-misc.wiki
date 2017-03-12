@@ -1,6 +1,6 @@
 # How to sign AWS requests using version 4
 
-The task is to transform a request like this
+The task is to transform a __request__ like this
 
     GET /?Param2=value2&Param1=value1 HTTP/1.1
     Host:example.amazonaws.com
@@ -21,10 +21,12 @@ We are following the tasks 1 - 4 as per http://docs.aws.amazon.com/general/lates
 
 ## Create the canonical request
 
+http://docs.aws.amazon.com/general/latest/gr/sigv4-create-canonical-request.html
+
 	SignedHeaders: copy []
 
 	Make-CanonicalHeaders: function [
-		{takes a http header and sorts them, returning as a string}
+		{takes a http request and sorts the header, returning it as a string}
 		req
 	][
 		clear SignedHeaders
@@ -46,9 +48,79 @@ We are following the tasks 1 - 4 as per http://docs.aws.amazon.com/general/lates
 		unspaced CanonicalHeaders
 	]
 
-We parse the request, sort them, lowercase the headers and collect them into __SignedHeaders__ so that we have this
+We parse the request, sort them, lowercase the headers, remove any extraneous spaces and collect them into __SignedHeaders__ so that we have this
 
-    >> make-canonicalheaders req
+    >> make-canonicalheaders request
     == {host:example.amazonaws.com
     x-amz-date:20150830T123600Z
     }
+
+We'll need this ability shortly.
+
+    lc-bin: function [
+		{takes a binary and returns a text version in lowercase}
+		b [binary!]
+	][
+		r: lowercase form b
+		take/last r
+		remove/part r 2
+		r
+	]
+
+	lc-hash: function [
+		{returns a lowercase string of the sha256 of s}
+		s [binary! string!]
+	][
+		lc-bin sha256 s
+	]
+
+    Make-Canonical-Request: function [req body][
+		CanonicalQueryString: CanonicalURI: _
+		CanonicalRequest: collect [
+			parse req [copy method to space (keep method keep newline)
+				any space thru "?" copy CanonicalQueryString to space
+			]
+			parse req [thru "host:" copy host to newline
+				(
+					if not blank? host [
+						parse host [thru "/" copy CanonicalURI to ["?" | to end] ]
+						if blank? CanonicalURI [ CanonicalURI: copy "/"]
+						keep join-of CanonicalURI newline
+					]
+				)
+			]
+			keep either blank? CanonicalQueryString [newline][
+				join-of unsplit sort-query-string CanonicalQueryString "&" newline
+			]
+			keep Make-CanonicalHeaders req 
+			keep newline
+			keep unsplit SignedHeaders ";"
+			keep newline
+			keep lc-hash body
+		]
+		return unspaced CanonicalRequest
+	]
+
+and on the request we get this:
+
+    cr: make-canonical-request request ""
+    =={GET
+    /
+    Param1=value1&Param2=value2
+    host:example.amazonaws.com
+    x-amz-date:20150830T123600Z
+
+    host;x-amz-date
+    e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855}
+
+and the hash of __cr__ is:
+
+    >> lc-hash cr
+    == {816cd5b414d056048ba4f7c5386d6e0533120fb1fcfa93762cf0fc39e2cf19e0}
+
+We need this hash when we create the string to sign.
+
+## Create the String to Sign
+
+http://docs.aws.amazon.com/general/latest/gr/sigv4-create-string-to-sign.html
+
