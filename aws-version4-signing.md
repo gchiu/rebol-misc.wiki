@@ -165,3 +165,43 @@ Now that we have our signing key, we need to sign our stringtosign (__sts__), an
     == {b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500} 
 
 Note that we know have the same signature as in the signed request above.
+
+## Task-4 Add the Signing Information to the Request
+
+http://docs.aws.amazon.com/general/latest/gr/sigv4-add-signature-to-request.html
+
+    unsplit: function [ 
+        {takes a block and builds it back into a string combining using param}
+        b [block!] param [string!]
+    ][
+        result: unspaced collect [ 
+	    for-each a b [ 
+	        keep ajoin [a param ]
+	    ]
+        ]
+        loop length param [ take/last result]
+        result
+    ]
+
+    Make-Authorization: func [req body scope access secret dateStamp regionName service][
+        signingkey: getSignatureKey secret dateStamp regionName service
+        sts: StringToSign scope req body
+        signature: hmac-sha256 signingkey to binary! sts
+        Authorization: unspaced [
+                "Authorization: "
+                "AWS4-HMAC-SHA256 "
+                "Credential=" access "/" scope ", SignedHeaders=" unsplit SignedHeaders ";" ", "
+                "Signature=" lc-bin signature
+        ]
+        unspaced [req newline Authorization]
+    ]
+
+and finally we can now turn our request into a signed one which matches the one that Amazon requires.
+
+    signed-request: Make-Authorization req "" scope access secret "20150830" "us-east-1" "service"
+    == {GET /?Param2=value2&Param1=value1 HTTP/1.1
+    Host:example.amazonaws.com
+    X-Amz-Date:20150830T123600Z
+    Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/service/aws4_request, SignedHeaders=host;x-amz-date, Signature=b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500}
+
+Note that I've omitted some steps such as url-encoding parameters.
