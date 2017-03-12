@@ -12,3 +12,10 @@ into a signed request like this
     Host:example.amazonaws.com
     X-Amz-Date:20150830T123600Z
     Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/service/aws4_request, SignedHeaders=host;x-amz-date, Signature=b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500
+
+We are following the tasks 1 - 4 as per http://docs.aws.amazon.com/general/latest/gr/sigv4_signing.html and using the supplied credentials
+
+    secret-key: "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"
+    access-key: "AKIDEXAMPLE"
+    scope: "20150830/us-east-1/iam/aws4_request"
+
