@@ -159,8 +159,7 @@ http://docs.aws.amazon.com/general/latest/gr/sigv4-calculate-signature.html
     >> signingkey: getSignatureKey secret "20150830" "us-east-1" "service"
     == #{938127B5336810DDB6A5D6AF445FCAC9E371F9ED418ED386B022AED82901BE75}
 
-Now that we have our signing key, we need to sign our stringtosign (__sts__)
+Now that we have our signing key, we need to sign our stringtosign (__sts__), and we need the lowercase text version
 
-    >> hmac-sha256 signingkey to-binary sts
-    == #{B97D918CFA904A5BEFF61C982A1B6F458B799221646EFD99D3219EC94CDF2500}
-
+    >> lc-bin hmac-sha256 signingkey to-binary sts
+    == {b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500} 
