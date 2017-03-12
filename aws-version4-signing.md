@@ -164,7 +164,7 @@ Now that we have our signing key, we need to sign our stringtosign (__sts__), an
     >> signature: lc-bin hmac-sha256 signingkey to-binary sts
     == {b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500} 
 
-Note that we know have the same signature as in the signed request above.
+Note that we now have the same signature as in the signed request example above.
 
 ## Task-4 Add the Signing Information to the Request
 
@@ -204,4 +204,4 @@ and finally we can now turn our request into a signed one which matches the one 
     X-Amz-Date:20150830T123600Z
     Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/service/aws4_request, SignedHeaders=host;x-amz-date, Signature=b97d918cfa904a5beff61c982a1b6f458b799221646efd99d3219ec94cdf2500}
 
-Note that I've omitted some steps such as url-encoding parameters.
+Note that I've omitted some steps such as url-encoding parameters as I am expecting that your request should have been properly url-encoded before being signed.
