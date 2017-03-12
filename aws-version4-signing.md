@@ -198,7 +198,7 @@ http://docs.aws.amazon.com/general/latest/gr/sigv4-add-signature-to-request.html
 
 and finally we can now turn our request into a signed one which matches the one that Amazon requires.
 
-    signed-request: Make-Authorization req "" scope access secret "20150830" "us-east-1" "service"
+    signed-request: Make-Authorization req "" scope access-key secret-key "20150830" "us-east-1" "service"
     == {GET /?Param2=value2&Param1=value1 HTTP/1.1
     Host:example.amazonaws.com
     X-Amz-Date:20150830T123600Z
