@@ -151,7 +151,7 @@ http://docs.aws.amazon.com/general/latest/gr/sigv4-calculate-signature.html
     getSignatureKey: func [key dateStamp regionName serviceName][
         kSecret: to binary! join-of "AWS4" key
         kDate: hmac-sha256 kSecret to-binary dateStamp
-        kRegion: hmac-sha256 kDate to-binary regionName kDate
+        kRegion: hmac-sha256 kDate to-binary regionName
         kService: hmac-sha256 kRegion to-binary serviceName
         kSigning: hmac-sha256 kService to-binary "aws4_request" 
     ]
